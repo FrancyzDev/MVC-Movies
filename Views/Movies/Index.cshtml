@@ -1,0 +1,255 @@
+﻿@model IEnumerable<mvc.Movie>
+
+@{
+    ViewData["Title"] = "Бібліотека фільмів";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1>
+        <i class="fas fa-film"></i> Бібліотека фільмів
+    </h1>
+    <div class="subtitle">
+        Повний список фільмів у вашій колекції
+    </div>
+</div>
+
+<div class="library-stats">
+    <div class="stat-card">
+        <i class="fas fa-film"></i>
+        <div class="stat-value">@Model.Count()</div>
+        <div class="stat-label">Всього фільмів</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-user-tie"></i>
+        <div class="stat-value">@Model.Select(m => m.Director).Distinct().Count()</div>
+        <div class="stat-label">Режисерів</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-tags"></i>
+        <div class="stat-value">@Model.Select(m => m.Genre).Distinct().Count()</div>
+        <div class="stat-label">Жанрів</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-play-circle"></i>
+        <div class="stat-value">@Model.Count(m => !string.IsNullOrEmpty(m.Teaser))</div>
+        <div class="stat-label">З трейлерами</div>
+    </div>
+</div>
+
+<div class="library-actions">
+    <a asp-action="Create" class="btn-create">
+        <i class="fas fa-plus-circle"></i>
+        <span>Додати новий фільм</span>
+    </a>
+
+    <div class="search-bar">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Пошук фільмів..." class="search-input">
+        </div>
+    </div>
+</div>
+
+<div class="movies-table-container">
+    <table class="movies-table" id="moviesTable">
+        <thead>
+            <tr>
+                <th>Назва</th>
+                <th>Режисер</th>
+                <th>Жанр</th>
+                <th>Дата виходу</th>
+                <th>Постер</th>
+                <th>Трейлер</th>
+                <th>Короткий опис</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr class="movie-row" data-title="@item.Title?.ToLower()" data-director="@item.Director?.ToLower()" data-genre="@item.Genre?.ToLower()">
+                    <td class="title-cell">
+                        <div class="movie-title-with-poster">
+                            @if (!string.IsNullOrEmpty(item.Poster))
+                            {
+                                <img src="@item.Poster" alt="@item.Title" class="table-poster">
+                            }
+                            else
+                            {
+                                <div class="table-poster-placeholder">
+                                    <i class="fas fa-film"></i>
+                                </div>
+                            }
+                            <span class="movie-title-text">@item.Title</span>
+                        </div>
+                    </td>
+                    <td class="director-cell">
+                        <i class="fas fa-user-tie"></i> @item.Director
+                    </td>
+                    <td class="genre-cell">
+                        <span class="genre-badge">@item.Genre</span>
+                    </td>
+                    <td class="date-cell">
+                        <i class="fas fa-calendar-alt"></i>
+                        @(item.ReleaseDate?.ToString("dd.MM.yyyy") ?? "Н/Д")
+                    </td>
+                    <td class="poster-cell">
+                        @if (!string.IsNullOrEmpty(item.Poster))
+                        {
+                            <a href="@item.Poster" target="_blank" class="poster-link">
+                                <i class="fas fa-image text-decoration-none"></i> Переглянути
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="no-poster">Немає</span>
+                        }
+                    </td>
+                    <td class="teaser-cell">
+                        @if (!string.IsNullOrEmpty(item.Teaser))
+                        {
+                            <a href="@item.Teaser" target="_blank" class="teaser-link text-decoration-none">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Переглянути</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="no-teaser">Немає</span>
+                        }
+                    </td>
+                    <td class="description-cell">
+                        <div class="description-wrapper">
+                            <p class="description-preview">@(item.Description?.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</p>
+                            @if (item.Description?.Length > 50)
+                            {
+                                var escapedDescription = item.Description.Replace("'", "&apos;").Replace("\"", "&quot;").Replace("\n", "\\n").Replace("\r", "\\r");
+                                <span class="read-more text-decoration-none" data-description="@escapedDescription">Читати далі</span>
+                            }
+                        </div>
+                    </td>
+                    <td class="actions-cell">
+                        <div class="action-icons">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="action-btn details" title="Детальніше">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn edit" title="Редагувати">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn delete" title="Видалити">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div id="noResults" class="no-results" style="display: none;">
+        <i class="fas fa-search"></i>
+        <h3>Нічого не знайдено</h3>
+        <p>Спробуйте змінити параметри пошуку</p>
+    </div>
+</div>
+
+<div id="descriptionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-book-open"></i> Повний опис</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.showFullDescription = function(description) {
+            const modalBody = document.getElementById('modalBody');
+            if (modalBody) {
+                modalBody.innerHTML = `<p>${description}</p>`;
+                document.getElementById('descriptionModal').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        };
+
+        window.closeModal = function() {
+            document.getElementById('descriptionModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const readMoreButtons = document.querySelectorAll('.read-more');
+
+            readMoreButtons.forEach(function(button) {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const description = this.getAttribute('data-description');
+                    if (description) {
+                        const decodedDescription = description
+                            .replace(/&apos;/g, "'")
+                            .replace(/&quot;/g, '"')
+                            .replace(/\\n/g, '\n')
+                            .replace(/\\r/g, '\r');
+
+                        window.showFullDescription(decodedDescription);
+                    }
+                });
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const rows = document.querySelectorAll('.movie-row');
+                    let visibleCount = 0;
+
+                    rows.forEach(row => {
+                        const title = row.dataset.title || '';
+                        const director = row.dataset.director || '';
+                        const genre = row.dataset.genre || '';
+
+                        if (title.includes(searchTerm) || director.includes(searchTerm) || genre.includes(searchTerm)) {
+                            row.style.display = '';
+                            visibleCount++;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    const noResults = document.getElementById('noResults');
+                    if (noResults) {
+                        if (visibleCount === 0) {
+                            noResults.style.display = 'block';
+                        } else {
+                            noResults.style.display = 'none';
+                        }
+                    }
+                });
+            }
+
+            const rows = document.querySelectorAll('.movie-row');
+            rows.forEach((row, index) => {
+                row.style.animation = `fadeInUp 0.5s ease forwards ${index * 0.05}s`;
+            });
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('descriptionModal');
+            if (event.target == modal) {
+                window.closeModal();
+            }
+        };
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                window.closeModal();
+            }
+        });
+    </script>
+}

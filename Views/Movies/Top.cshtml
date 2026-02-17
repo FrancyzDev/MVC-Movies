@@ -1,0 +1,133 @@
+﻿@model IEnumerable<mvc.Movie>
+
+@{
+    ViewData["Title"] = "Топ 10 фільмів";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-trophy"></i>
+            Топ 10 фільмів
+        </h1>
+        <div class="subtitle">
+            Найкращі фільми за моєю версією
+        </div>
+    </div>
+
+    <div id="gridView" class="movies-grid">
+        @{
+            int rank = 1;
+        }
+        @foreach (var item in Model)
+        {
+            <div class="movie-card @(rank == 1 ? "top-1" : "")">
+                <span class="movie-rank">@rank</span>
+
+                <div class="movie-poster-container">
+                    @if (!string.IsNullOrEmpty(item.Poster))
+                    {
+                        <img src="@item.Poster" alt="@item.Title" class="movie-poster">
+                    }
+                    else
+                    {
+                        <div class="movie-poster" style="background: linear-gradient(135deg, #2a2a4a, #1a1a2e); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-film" style="font-size: 4rem; color: #f8c555; opacity: 0.5;"></i>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(item.Description))
+                    {
+                        <div class="movie-overlay">
+                            <p>@item.Description</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="movie-info">
+                    <h3 class="movie-title">@item.Title</h3>
+
+                    @if (!string.IsNullOrEmpty(item.Genre))
+                    {
+                        <div class="movie-genre">
+                            <i class="fas fa-tag"></i> @item.Genre
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(item.Director))
+                    {
+                        <div class="movie-director">
+                            <i class="fas fa-user-tie"></i> @item.Director
+                        </div>
+                    }
+
+                    <div class="movie-footer">
+                        <span class="movie-year">
+                            <i class="fas fa-calendar-alt"></i>
+                            @item.ReleaseDate?.ToString("dd.MM.yyyy")
+                        </span>
+
+                        <button class="details-btn" onclick="showDetails(@item.Id)">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="text-black text-decoration-none">Детальніше</a>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            rank++;
+        }
+    </div>
+
+    <div id="listView" class="movies-list" style="display: none;">
+        @{
+            int listRank = 1;
+        }
+        @foreach (var item in Model)
+        {
+            <div class="movie-list-item @(listRank == 1 ? "top-1" : "")">
+                <div class="list-rank">#@listRank</div>
+
+                <div class="list-poster">
+                    @if (!string.IsNullOrEmpty(item.Poster))
+                    {
+                        <img src="@item.Poster" alt="@item.Title" style="width: 70px; height: 100px; object-fit: cover; border-radius: 8px;">
+                    }
+                    else
+                    {
+                        <div style="width: 70px; height: 100px; background: linear-gradient(135deg, #2a2a4a, #1a1a2e); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-film" style="color: #f8c555;"></i>
+                        </div>
+                    }
+                </div>
+
+                <div class="list-info">
+                    <div class="list-title">@item.Title</div>
+
+                    <div class="list-meta">
+                        <span><i class="fas fa-calendar"></i> @item.ReleaseDate?.ToString("dd.MM.yyyy")</span>
+                        @if (!string.IsNullOrEmpty(item.Genre))
+                        {
+                            <span><i class="fas fa-tag"></i> @item.Genre</span>
+                        }
+                        @if (!string.IsNullOrEmpty(item.Director))
+                        {
+                            <span><i class="fas fa-user-tie"></i> @item.Director</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(item.Description))
+                    {
+                        <div class="list-description">@item.Description</div>
+                    }
+                </div>
+
+                <div class="list-actions">
+                    <button class="details-btn" onclick="showDetails(@item.Id)">
+                        <i class="fas fa-info-circle"></i> Детальніше
+                    </button>
+                </div>
+            </div>
+            listRank++;
+        }
+    </div>
+</div>

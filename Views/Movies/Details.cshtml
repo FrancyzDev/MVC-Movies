@@ -1,0 +1,196 @@
+﻿@model mvc.Movie
+
+@{
+    ViewData["Title"] = Model?.Title ?? "Інформація про фільм";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1>
+        <i class="fas fa-info-circle"></i> Деталі фільму
+    </h1>
+    <div class="subtitle">
+        Повна інформація про обраний фільм
+    </div>
+</div>
+
+<div class="back-navigation">
+    <a href="javascript:history.back()" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="movie-detail-card">
+    <div class="movie-detail-header">
+        @if (!string.IsNullOrEmpty(Model?.Poster))
+        {
+            <div class="detail-poster-container">
+                <img src="@Model.Poster" alt="@Model.Title" class="detail-poster">
+            </div>
+        }
+        else
+        {
+            <div class="detail-poster-container poster-placeholder">
+                <i class="fas fa-film"></i>
+            </div>
+        }
+
+        <div class="detail-header-info">
+            <h1 class="detail-title">@Model?.Title</h1>
+
+            <div class="detail-quick-info">
+                @if (!string.IsNullOrEmpty(Model?.Genre))
+                {
+                    <span class="info-chip">
+                        <i class="fas fa-tag"></i> @Model.Genre
+                    </span>
+                }
+
+                @if (Model?.ReleaseDate != null)
+                {
+                    <span class="info-chip">
+                        <i class="fas fa-calendar-alt"></i>
+                        @Model.ReleaseDate.Value.ToString("dd.MM.yyyy")
+                    </span>
+                }
+
+                @if (!string.IsNullOrEmpty(Model?.Director))
+                {
+                    <span class="info-chip">
+                        <i class="fas fa-user-tie"></i> @Model.Director
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-info-grid">
+        <div class="detail-info-item">
+            <div class="info-label">
+                <i class="fas fa-heading"></i> Назва
+            </div>
+            <div class="info-value">@Model?.Title</div>
+        </div>
+
+        <div class="detail-info-item">
+            <div class="info-label">
+                <i class="fas fa-user-tie"></i> Режисер
+            </div>
+            <div class="info-value">@Model?.Director</div>
+        </div>
+
+        <div class="detail-info-item">
+            <div class="info-label">
+                <i class="fas fa-tag"></i> Жанр
+            </div>
+            <div class="info-value">@Model?.Genre</div>
+        </div>
+
+        <div class="detail-info-item">
+            <div class="info-label">
+                <i class="fas fa-calendar-alt"></i> Дата релізу
+            </div>
+            <div class="info-value">@Model?.ReleaseDate?.ToString("dd MMMM yyyy")</div>
+        </div>
+
+        <div class="detail-info-item full-width">
+            <div class="info-label">
+                <i class="fas fa-align-left"></i> Опис
+            </div>
+            <div class="info-value description-text">
+                @if (!string.IsNullOrEmpty(Model?.Description))
+                {
+                    <p>@Model.Description</p>
+                }
+                else
+                {
+                    <p class="no-description">Опис відсутній</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model?.Poster))
+{
+    <div class="poster-showcase">
+        <h2 class="showcase-title">
+            <i class="fas fa-images"></i> Постер фільму
+        </h2>
+        <div class="poster-large">
+            <img src="@Model.Poster" alt="@Model.Title" class="large-poster">
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model?.Teaser))
+{
+    <div class="teaser-section">
+        <h2 class="teaser-title">
+            <i class="fas fa-play-circle"></i> Трейлер фільму
+        </h2>
+
+        <div class="teaser-container">
+            @{
+                string embedUrl = Model.Teaser;
+                if (Model.Teaser.Contains("youtu.be"))
+                {
+                    var videoId = Model.Teaser.Split('/').Last().Split('?')[0];
+                    embedUrl = $"https://www.youtube.com/embed/{videoId}";
+                }
+                else if (Model.Teaser.Contains("watch?v="))
+                {
+                    var videoId = Model.Teaser.Split("v=")[1].Split('&')[0];
+                    embedUrl = $"https://www.youtube.com/embed/{videoId}";
+                }
+            }
+
+            <div class="teaser-video-wrapper">
+                <iframe width="100%" height="500"
+                        src="@embedUrl"
+                        title="YouTube video player"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="teaser-section no-teaser">
+        <div class="no-teaser-content">
+            <i class="fas fa-video-slash"></i>
+            <h3>Трейлер відсутній</h3>
+            <p>Для цього фільму ще не додано трейлер</p>
+        </div>
+    </div>
+}
+
+<div class="action-buttons">
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-edit">
+        <i class="fas fa-edit"></i>
+        <span>Редагувати</span>
+    </a>
+
+    <a asp-action="Index" class="btn-back">
+        <i class="fas fa-list"></i>
+        <span>До списку</span>
+    </a>
+
+    <a asp-action="Delete" asp-route-id="@Model?.Id" class="btn-delete">
+        <i class="fas fa-trash-alt"></i>
+        <span>Видалити</span>
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelector('.poster-link')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            navigator.clipboard.writeText(this.href);
+            alert('URL постера скопійовано в буфер обміну!');
+        });
+    </script>
+}

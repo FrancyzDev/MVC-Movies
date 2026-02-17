@@ -1,0 +1,265 @@
+﻿@model mvc.Movie
+
+@{
+    ViewData["Title"] = "Редагування фільму";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1>
+        <i class="fas fa-edit"></i> Редагування фільму
+    </h1>
+    <div class="subtitle">
+        Внесіть зміни до інформації про фільм
+    </div>
+</div>
+
+<div class="edit-container">
+    <div class="edit-card">
+        <div class="edit-card-header">
+            <div class="movie-mini-preview">
+                @if (!string.IsNullOrEmpty(Model?.Poster))
+                {
+                    <img src="@Model.Poster" alt="@Model.Title" class="mini-poster">
+                }
+                else
+                {
+                    <div class="mini-poster-placeholder">
+                        <i class="fas fa-film"></i>
+                    </div>
+                }
+                <div class="movie-mini-info">
+                    <h3>@Model?.Title</h3>
+                    <p>@Model?.Director • @Model?.ReleaseDate?.Year</p>
+                </div>
+            </div>
+            <div class="edit-badge">
+                <i class="fas fa-pen"></i> Режим редагування
+            </div>
+        </div>
+
+        <form asp-action="Edit" class="edit-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label asp-for="Title" class="form-label">
+                        <i class="fas fa-heading"></i> Назва фільму
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="Title" class="form-input" placeholder="Введіть назву фільму" />
+                        <i class="fas fa-pencil-alt input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Title" class="validation-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Director" class="form-label">
+                        <i class="fas fa-user-tie"></i> Режисер
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="Director" class="form-input" placeholder="Ім'я режисера" />
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Director" class="validation-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Genre" class="form-label">
+                        <i class="fas fa-tag"></i> Жанр
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="Genre" class="form-input" placeholder="Жанр фільму" />
+                        <i class="fas fa-tags input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Genre" class="validation-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ReleaseDate" class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Дата релізу
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="ReleaseDate" class="form-input" type="date" />
+                        <i class="fas fa-calendar input-icon"></i>
+                    </div>
+                    <span asp-validation-for="ReleaseDate" class="validation-message"></span>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Poster" class="form-label">
+                        <i class="fas fa-image"></i> URL постера
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="Poster" class="form-input" placeholder="https://.../poster.jpg" id="posterInput" />
+                        <i class="fas fa-link input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Poster" class="validation-message"></span>
+
+                    <div class="poster-preview" id="posterPreview">
+                        <img src="@Model?.Poster" alt="Попередній перегляд" onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Teaser" class="form-label">
+                        <i class="fas fa-play-circle"></i> URL трейлера (YouTube)
+                    </label>
+                    <div class="input-wrapper">
+                        <input asp-for="Teaser" class="form-input" placeholder="https://www.youtube.com/watch?v=... або https://youtu.be/..." id="teaserInput" value="@Model?.Teaser" />
+                        <i class="fas fa-link input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Teaser" class="validation-message"></span>
+
+                    <div class="teaser-preview" id="teaserPreview">
+                        @if (!string.IsNullOrEmpty(Model?.Teaser))
+                        {
+                            string embedUrl = Model.Teaser;
+                            if (Model.Teaser.Contains("youtu.be"))
+                            {
+                                var videoId = Model.Teaser.Split('/').Last().Split('?')[0];
+                                embedUrl = $"https://www.youtube.com/embed/{videoId}";
+                            }
+                            else if (Model.Teaser.Contains("watch?v="))
+                            {
+                                var videoId = Model.Teaser.Split("v=")[1].Split('&')[0];
+                                embedUrl = $"https://www.youtube.com/embed/{videoId}";
+                            }
+
+                            <div class="teaser-preview-container">
+                                <iframe width="100%" height="200"
+                                        src="@embedUrl"
+                                        frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen>
+                                </iframe>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="teaser-preview-placeholder">
+                                <i class="fas fa-video"></i>
+                                <p>Попередній перегляд трейлера</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label asp-for="Description" class="form-label">
+                        <i class="fas fa-align-left"></i> Опис фільму
+                    </label>
+                    <div class="input-wrapper">
+                        <textarea asp-for="Description" class="form-input textarea" rows="5" placeholder="Введіть опис фільму...">@Model?.Description</textarea>
+                        <i class="fas fa-pencil-alt input-icon textarea-icon"></i>
+                    </div>
+                    <span asp-validation-for="Description" class="validation-message"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i>
+                    <span>Зберегти зміни</span>
+                </button>
+
+                <a href="javascript:history.back()" class="btn-cancel">
+                    <i class="fas fa-times"></i>
+                    <span>Скасувати</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="edit-tips">
+        <div class="tip-card">
+            <i class="fas fa-lightbulb"></i>
+            <div class="tip-content">
+                <h4>Поради щодо редагування</h4>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Перевірте правильність написання назви</li>
+                    <li><i class="fas fa-check-circle"></i> Вкажіть точну дату релізу</li>
+                    <li><i class="fas fa-check-circle"></i> Додайте якісне зображення постера</li>
+                    <li><i class="fas fa-check-circle"></i> Для трейлера використовуйте YouTube посилання</li>
+                    <li><i class="fas fa-check-circle"></i> Опис має бути інформативним</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById('posterInput').addEventListener('input', function(e) {
+            const preview = document.getElementById('posterPreview');
+            const img = preview.querySelector('img');
+
+            if (e.target.value) {
+                img.src = e.target.value;
+                img.style.display = 'block';
+            } else {
+                img.style.display = 'none';
+            }
+        });
+
+        function convertToEmbedUrl(url) {
+            if (!url) return '';
+
+            if (url.includes('youtube.com/embed')) {
+                return url;
+            }
+
+            if (url.includes('youtu.be')) {
+                const videoId = url.split('/').pop().split('?')[0];
+                return `https://www.youtube.com/embed/${videoId}`;
+            }
+
+            if (url.includes('watch?v=')) {
+                const videoId = url.split('v=')[1].split('&')[0];
+                return `https://www.youtube.com/embed/${videoId}`;
+            }
+
+            return url;
+        }
+
+        document.getElementById('teaserInput').addEventListener('input', function(e) {
+            const preview = document.getElementById('teaserPreview');
+            const url = e.target.value;
+            const embedUrl = convertToEmbedUrl(url);
+
+            if (url && (url.includes('youtube') || url.includes('youtu.be'))) {
+                preview.innerHTML = `
+                    <div class="teaser-preview-container">
+                        <iframe width="100%" height="200"
+                                src="${embedUrl}"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                        </iframe>
+                        <p class="preview-note">Попередній перегляд трейлера</p>
+                    </div>
+                `;
+            } else if (url) {
+                preview.innerHTML = `
+                    <div class="teaser-preview-placeholder error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Будь ласка, введіть коректне YouTube посилання</p>
+                        <small>Наприклад: https://www.youtube.com/watch?v=... або https://youtu.be/...</small>
+                    </div>
+                `;
+            } else {
+                preview.innerHTML = `
+                    <div class="teaser-preview-placeholder">
+                        <i class="fas fa-video"></i>
+                        <p>Попередній перегляд трейлера</p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+}

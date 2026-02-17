@@ -1,0 +1,165 @@
+﻿@model mvc.Movie
+
+@{
+    ViewData["Title"] = "Видалення фільму";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1>
+        <i class="fas fa-exclamation-triangle"></i> Видалення фільму
+    </h1>
+    <div class="subtitle">
+        Ця дія є незворотньою
+    </div>
+</div>
+
+<div class="back-navigation">
+    <a href="javascript:history.back()" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="delete-container">
+    <div class="delete-warning-card">
+        <div class="warning-icon">
+            <i class="fas fa-exclamation"></i>
+        </div>
+        <h2>Підтвердження видалення</h2>
+        <p>Ви впевнені, що хочете видалити цей фільм? Цю дію неможливо буде скасувати.</p>
+    </div>
+
+    <div class="delete-movie-card">
+        <div class="delete-movie-header">
+            @if (!string.IsNullOrEmpty(Model?.Poster))
+            {
+                <div class="delete-poster-container">
+                    <img src="@Model.Poster" alt="@Model.Title" class="delete-poster">
+                </div>
+            }
+            else
+            {
+                <div class="delete-poster-container poster-placeholder">
+                    <i class="fas fa-film"></i>
+                </div>
+            }
+
+            <div class="delete-header-info">
+                <h1 class="delete-title">@Model?.Title</h1>
+
+                <div class="delete-quick-info">
+                    @if (!string.IsNullOrEmpty(Model?.Genre))
+                    {
+                        <span class="info-chip warning-chip">
+                            <i class="fas fa-tag"></i> @Model.Genre
+                        </span>
+                    }
+
+                    @if (Model?.ReleaseDate != null)
+                    {
+                        <span class="info-chip warning-chip">
+                            <i class="fas fa-calendar-alt"></i>
+                            @Model.ReleaseDate.Value.ToString("dd.MM.yyyy")
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="delete-info-grid">
+            <div class="delete-info-item">
+                <div class="info-label">
+                    <i class="fas fa-heading"></i> Назва
+                </div>
+                <div class="info-value">@Model?.Title</div>
+            </div>
+
+            <div class="delete-info-item">
+                <div class="info-label">
+                    <i class="fas fa-user-tie"></i> Режисер
+                </div>
+                <div class="info-value">@Model?.Director</div>
+            </div>
+
+            <div class="delete-info-item">
+                <div class="info-label">
+                    <i class="fas fa-tag"></i> Жанр
+                </div>
+                <div class="info-value">@Model?.Genre</div>
+            </div>
+
+            <div class="delete-info-item">
+                <div class="info-label">
+                    <i class="fas fa-calendar-alt"></i> Дата релізу
+                </div>
+                <div class="info-value">@Model?.ReleaseDate?.ToString("dd MMMM yyyy")</div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model?.Teaser))
+            {
+                <div class="delete-info-item full-width">
+                    <div class="info-label">
+                        <i class="fas fa-play-circle"></i> Трейлер (URL)
+                    </div>
+                    <div class="info-value poster-url">
+                        <a href="@Model.Teaser" target="_blank" class="poster-link">
+                            @Model.Teaser
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <div class="delete-info-item full-width">
+                <div class="info-label">
+                    <i class="fas fa-align-left"></i> Опис
+                </div>
+                <div class="info-value description-text">
+                    @if (!string.IsNullOrEmpty(Model?.Description))
+                    {
+                        <p>@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p class="no-description">Опис відсутній</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Delete" class="delete-form">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="delete-actions">
+                <button type="submit" class="btn-confirm-delete">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>Так, видалити назавжди</span>
+                </button>
+
+                <a href="javascript:history.back()" class="btn-cancel-delete">
+                    <i class="fas fa-times"></i>
+                    <span>Ні, повернутись назад</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="delete-warning-footer">
+        <i class="fas fa-shield-alt"></i>
+        <p>
+            <strong>Зверніть увагу:</strong> Видалення фільму є незворотньою дією.
+            Всі дані про фільм будуть назавжди видалені з бази даних.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const items = document.querySelectorAll('.delete-info-item');
+            items.forEach((item, index) => {
+                item.style.animation = `slideIn 0.5s ease forwards ${index * 0.1}s`;
+            });
+        });
+    </script>
+}
